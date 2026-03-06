@@ -1,0 +1,197 @@
+---
+const { className = "" } = Astro.props;
+---
+
+<div
+    class={`fixed inset-0 w-full h-full pointer-events-none z-[0] overflow-hidden bg-black ${className}`}
+    style="filter: blur(1.5px);"
+>
+    <canvas
+        id="interactive-space"
+        class="absolute inset-0 w-full h-full mix-blend-screen opacity-50"
+    ></canvas>
+
+    <!-- The Black Hole (Visual Layer) -->
+    <div
+        class="absolute top-[28%] left-[65%] -translate-x-1/2 -translate-y-1/2 w-[25vw] h-[25vw] min-w-[250px] min-h-[250px] rounded-full mix-blend-screen pointer-events-none z-10"
+    >
+        <!-- Outer Glow -->
+        <div
+            class="absolute inset-0 rounded-full blur-[70px] opacity-40 animate-pulse"
+            style="background: radial-gradient(circle, rgba(255,255,255,1) 0%, rgba(255,255,255,0) 70%);"
+        >
+        </div>
+
+        <!-- Accretion Disk Ring -->
+        <div
+            class="absolute inset-0 rounded-full border-[3px] border-white/20"
+            style="transform: rotateX(75deg); box-shadow: 0 0 50px 15px rgba(255,255,255,0.3), inset 0 0 50px 15px rgba(255,255,255,0.3); animation: spin 15s linear infinite;"
+        >
+        </div>
+
+        <!-- Inner bright ring (Photon sphere) -->
+        <div
+            class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[45%] h-[45%] rounded-full border border-white/50 blur-[2px] shadow-[0_0_20px_rgba(255,255,255,0.8)]"
+        >
+        </div>
+
+        <!-- Event Horizon (The absolute dark void) -->
+        <div
+            class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[42%] h-[42%] bg-black rounded-full shadow-[inset_0_0_20px_rgba(0,0,0,1)] mix-blend-normal z-20"
+        >
+        </div>
+    </div>
+</div>
+
+<style>
+    @keyframes spin {
+        from {
+            transform: rotateX(75deg) rotate(0deg);
+        }
+        to {
+            transform: rotateX(75deg) rotate(360deg);
+        }
+    }
+</style>
+
+<script is:inline>
+    (function () {
+        const initSpace = () => {
+            const canvas = document.getElementById("interactive-space");
+            if (!canvas) return;
+            const ctx = canvas.getContext("2d");
+
+            let width, height;
+            let stars = [];
+            const STAR_COUNT = 400;
+
+            const resize = () => {
+                width = window.innerWidth;
+                height = window.innerHeight;
+                canvas.width = width;
+                canvas.height = height;
+            };
+
+            window.addEventListener("resize", resize);
+            resize();
+
+            class Star {
+                constructor() {
+                    this.reset(true);
+                }
+
+                reset(initial = false) {
+                    this.angle = Math.random() * Math.PI * 2;
+                    // If initial, spawn anywhere. Otherwise spawn far away.
+                    this.radius = initial
+                        ? Math.random() * Math.max(width, height)
+                        : Math.random() * Math.max(width, height) + 200;
+
+                    // Normalize speed to screen size (reference: 1920px diagonal)
+                    const diagonal = Math.sqrt(width * width + height * height);
+                    const speedScale = diagonal / 2200;
+
+                    // Speed depends on radius (inverse)
+                    this.baseSpeed =
+                        (Math.random() * 0.005 + 0.001) * speedScale;
+                    this.size = Math.random() * 1.5;
+                    this.pull = (Math.random() * 0.8 + 0.2) * speedScale; // How fast it gets sucked in
+                }
+
+                update() {
+                    // As they get closer, they spin faster
+                    const speedMultiplier = Math.max(
+                        1,
+                        500 / Math.max(this.radius, 10)
+                    );
+                    this.angle += this.baseSpeed * speedMultiplier;
+
+                    // They are pulled into the center
+                    this.radius -= this.pull * speedMultiplier;
+
+                    if (this.radius < 50) {
+                        // Engulfed by the black hole
+                        this.reset();
+                    }
+
+                    // Calculate position (match the black hole CSS: left 65%, top 28%)
+                    const cx = width * 0.65;
+                    const cy = height * 0.28;
+
+                    // Add perspective warping
+                    const squish = 0.4; // Flattens the orbit
+                    this.x = cx + Math.cos(this.angle) * this.radius;
+                    this.y = cy + Math.sin(this.angle) * this.radius * squish;
+                }
+
+                draw() {
+                    // Fade out as they get engulfed
+                    let opacity = 1;
+                    if (this.radius < 150) {
+                        opacity = (this.radius - 50) / 100;
+                    }
+
+                    // Motion blur line length depends on speed
+                    const speedMultiplier = Math.max(
+                        1,
+                        400 / Math.max(this.radius, 10)
+                    );
+                    const tailLength = speedMultiplier * 5;
+
+                    const prevAngle =
+                        this.angle -
+                        this.baseSpeed * speedMultiplier * tailLength;
+                    const squish = 0.4;
+                    const px =
+                        width * 0.65 +
+                        Math.cos(prevAngle) *
+                            (this.radius +
+                                this.pull * speedMultiplier * tailLength);
+                    const py =
+                        height * 0.28 +
+                        Math.sin(prevAngle) *
+                            (this.radius +
+                                this.pull * speedMultiplier * tailLength) *
+                            squish;
+
+                    ctx.strokeStyle = `rgba(255, 255, 255, ${Math.max(
+                        0,
+                        opacity * 0.8
+                    )})`;
+                    ctx.lineWidth = this.size;
+                    ctx.lineCap = "round";
+                    ctx.beginPath();
+                    ctx.moveTo(px, py);
+                    ctx.lineTo(this.x, this.y);
+                    ctx.stroke();
+                }
+            }
+
+            for (let i = 0; i < STAR_COUNT; i++) {
+                stars.push(new Star());
+            }
+
+            const animate = () => {
+                ctx.fillStyle = "rgba(0, 0, 0, 0.2)"; // creates trails
+                ctx.fillRect(0, 0, width, height);
+
+                stars.forEach((star) => {
+                    star.update();
+                    star.draw();
+                });
+
+                requestAnimationFrame(animate);
+            };
+
+            animate();
+        };
+
+        if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", initSpace);
+        } else {
+            initSpace();
+        }
+
+        document.addEventListener("astro:page-load", initSpace);
+    })();
+</script>

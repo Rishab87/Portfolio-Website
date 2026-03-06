@@ -4,29 +4,43 @@ import Link from "@components/Link.astro";
 import { SITE } from "@consts";
 ---
 
-<header>
+<header
+  class="py-6 fixed top-0 w-full z-50 bg-black/60 backdrop-blur-md border-b border-white/10 transition-all duration-300"
+>
   <Container>
-    <div class="flex flex-wrap gap-y-2 justify-between">
-      <Link href="/" underline={false}>
-        <div class="font-semibold">
-          {SITE.NAME}
-        </div>
+    <div
+      class="flex flex-wrap items-center justify-between font-mono text-xs uppercase tracking-widest text-neutral-400"
+    >
+      <Link
+        href="/"
+        underline={false}
+        class="text-white hover:text-neutral-300 transition-colors flex items-center gap-2"
+      >
+        <span class="inline-block w-2 h-2 bg-white rounded-full animate-pulse"
+        ></span>
+        <span class="font-semibold">{SITE.NAME}</span>
       </Link>
-      <nav class="flex gap-1">
-        <Link href="/blog">
-          blog
+      <nav class="flex gap-6">
+        <Link
+          href="/blog"
+          class="hover:text-white transition-colors"
+          underline={false}
+        >
+          [ Blog ]
         </Link>
-        <span>
-          {`/`}
-        </span>
-        <Link href="/work">
-          work
+        <Link
+          href="/work"
+          class="hover:text-white transition-colors"
+          underline={false}
+        >
+          [ Work ]
         </Link>
-        <span>
-          {`/`}
-        </span>
-        <Link href="/projects">
-          open source
+        <Link
+          href="/projects"
+          class="hover:text-white transition-colors"
+          underline={false}
+        >
+          [ Projects ]
         </Link>
       </nav>
     </div>

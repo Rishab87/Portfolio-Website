@@ -4,70 +4,57 @@
 
 html {
   overflow-y: scroll;
-  color-scheme: light;
+  color-scheme: dark;
 }
 
-html.dark {
-  color-scheme: dark;
+::selection {
+  background: rgba(255, 255, 255, 0.2) !important;
+  color: #ffffff !important;
+}
+
+::-moz-selection {
+  background: rgba(255, 255, 255, 0.2) !important;
+  color: #ffffff !important;
 }
 
 html,
 body {
-  @apply size-full;
+  @apply bg-black text-[#d4d4d4];
 }
 
 body {
-  @apply font-sans antialiased;
-  @apply flex flex-col;
-  @apply bg-stone-100 dark:bg-stone-900;
-  @apply text-black/50 dark:text-white/75;
-}
-
-header {
-  @apply fixed top-0 left-0 right-0 z-50 py-5;
-  @apply bg-stone-100/75 dark:bg-stone-900/25;
-  @apply backdrop-blur-sm saturate-200;
+  @apply font-sans antialiased flex flex-col lowercase;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.8), 0 0 20px rgba(0, 0, 0, 0.5);
 }
 
 main {
-  @apply flex-1 py-32;
+  @apply flex-1 z-10 relative pt-32 pb-16;
 }
 
-footer {
-  @apply py-5 text-sm;
-}
-
+/* Monochromatic, highly legible typography */
 article {
-  @apply max-w-full prose dark:prose-invert prose-img:mx-auto prose-img:my-auto;
-  @apply prose-headings:font-semibold prose-p:font-serif;
-  @apply prose-headings:text-black prose-headings:dark:text-white;
+  @apply max-w-full prose prose-invert prose-img:mx-auto prose-img:my-auto;
+  @apply prose-headings:font-medium prose-headings:tracking-tight prose-p:font-sans;
+  @apply prose-headings:text-white prose-p:text-[#a3a3a3];
+  @apply prose-a:text-white prose-a:border-b prose-a:border-white/30 prose-a:no-underline hover:prose-a:border-white transition-all duration-300;
 }
 
-@layer utilities {
-  article a {
-    @apply font-sans text-current underline underline-offset-2;
-    @apply decoration-black/15 dark:decoration-white/30;
-    @apply transition-colors duration-300 ease-in-out;
-  }
-  article a:hover {
-    @apply text-black dark:text-white;
-    @apply decoration-black/25 dark:decoration-white/50;
-  }
+::-webkit-scrollbar {
+  width: 6px;
 }
 
-.animate {
-  @apply opacity-0 translate-y-3;
-  @apply transition-all duration-700 ease-out;
+::-webkit-scrollbar-track {
+  background: #000;
 }
 
-.animate.show {
-  @apply opacity-100 translate-y-0;
+::-webkit-scrollbar-thumb {
+  background: #333;
 }
 
-html #back-to-top {
-  @apply opacity-0 pointer-events-none;
+::-webkit-scrollbar-thumb:hover {
+  background: #666;
 }
 
-html.scrolled #back-to-top {
-  @apply opacity-100 pointer-events-auto;
+.clip-reveal {
+  clip-path: polygon(0 100%, 100% 100%, 100% 100%, 0 100%);
 }
