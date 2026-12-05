@@ -1,0 +1,63 @@
+---
+// The home page's menu. A pixel cursor marks the selected item; the arrow keys move it and
+// Enter opens it while the page is at the top. It is an ordinary list of links underneath.
+const items = [
+  { label: "Projects", href: "/projects" },
+  { label: "Experience", href: "/work" },
+  { label: "Writing", href: "/blog" },
+  { label: "Contact", href: "#contact" },
+];
+---
+
+<nav class="start-menu" aria-label="Main" data-start-menu data-scene-clear>
+  <ul>
+    {
+      items.map((item, i) => (
+        <li>
+          <a href={item.href} class:list={["pixel", { "is-selected": i === 0 }]}>
+            {item.label}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<script>
+  const menu = document.querySelector<HTMLElement>("[data-start-menu]");
+  if (menu) {
+    const links = Array.from(menu.querySelectorAll<HTMLAnchorElement>("a"));
+    let index = 0;
+
+    const select = (next: number, focus = false) => {
+      index = next;
+      links.forEach((link, i) => link.classList.toggle("is-selected", i === index));
+      if (focus) links[index].focus({ preventScroll: true });
+    };
+
+    links.forEach((link, i) => {
+      link.addEventListener("pointerenter", () => select(i));
+      link.addEventListener("focus", () => select(i));
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (window.scrollY > 8) return;
+      const active = document.activeElement;
+      const inMenu = active instanceof HTMLElement && menu.contains(active);
+      if (active && active !== document.body && !inMenu) return;
+
+      // At either end of the list the key is left alone, so the page still scrolls.
+      if (event.key === "ArrowDown" && index < links.length - 1) {
+        event.preventDefault();
+        select(index + 1, true);
+      } else if (event.key === "ArrowUp" && index > 0) {
+        event.preventDefault();
+        select(index - 1, true);
+      } else if (event.key === "Enter" && !inMenu) {
+        event.preventDefault();
+        links[index].click();
+      }
+    });
+  }
+</script>

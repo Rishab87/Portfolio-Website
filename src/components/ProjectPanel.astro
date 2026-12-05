@@ -1,0 +1,45 @@
+---
+// A project in a pixel-bordered panel. The whole panel opens the project's page; "lead" is the
+// large version for the project at the top.
+import type { CollectionEntry } from "astro:content";
+import PixelSprite from "@components/PixelSprite.astro";
+
+type Props = {
+  entry: CollectionEntry<"projects">;
+  lead?: boolean;
+  /** Heading level of the title: 3 under a section heading, 2 under a page title. */
+  level?: 2 | 3;
+};
+
+const { entry, lead = false, level = 3 } = Astro.props;
+const Heading: "h2" | "h3" = level === 2 ? "h2" : "h3";
+const { title, description, facts, sprite, demoURL, repoURL } = entry.data;
+const site = demoURL ? new URL(demoURL).hostname.replace(/^www\./, "") : undefined;
+---
+
+<article class:list={["panel panel--link project", { "project--lead": lead }]}>
+  <PixelSprite name={sprite} cell={lead ? 8 : 4} />
+  <div>
+    <Heading class="strong project__title">
+      <a href={`/projects/${entry.slug}`}>{title}</a>
+    </Heading>
+    <p class="project__about">{description}</p>
+    {lead && facts && <p class="project__facts">{facts}</p>}
+    {
+      lead && (demoURL || repoURL) && (
+        <p class="project__links">
+          {demoURL && (
+            <a class="link" href={demoURL} target="_blank" rel="noopener">
+              {site}
+            </a>
+          )}
+          {repoURL && (
+            <a class="link" href={repoURL} target="_blank" rel="noopener">
+              Source code
+            </a>
+          )}
+        </p>
+      )
+    }
+  </div>
+</article>

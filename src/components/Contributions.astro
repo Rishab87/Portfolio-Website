@@ -1,0 +1,34 @@
+---
+// Merged pull requests in other people's projects, most first. Each row opens the list on GitHub.
+import { CONTRIBUTIONS } from "@consts";
+import { formatDate } from "@lib/utils";
+
+const prList = (repo: string) =>
+  `https://github.com/${repo}/pulls?q=is%3Apr+author%3ARishab87+is%3Amerged`;
+---
+
+<p class="section__lede">
+  <a class="link" href={CONTRIBUTIONS.ALL_HREF} target="_blank" rel="noopener"
+    >{CONTRIBUTIONS.TOTAL} merged pull requests</a
+  > in other people's projects, counted on {formatDate(CONTRIBUTIONS.COUNTED_ON)}. Most of them
+  went to these six.
+</p>
+<ul class="scores">
+  {
+    CONTRIBUTIONS.REPOS.map((item) => (
+      <li>
+        <a
+          class="score dots"
+          href={prList(item.REPO)}
+          target="_blank"
+          rel="noopener"
+          aria-label={`${item.REPO}: ${item.MERGED} merged pull requests`}
+        >
+          <span class="score__repo">{item.REPO}</span>
+          <span class="score__about">{item.ABOUT}</span>
+          <span class="strong score__count">{item.MERGED}</span>
+        </a>
+      </li>
+    ))
+  }
+</ul>

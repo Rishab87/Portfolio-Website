@@ -1,160 +1,68 @@
 ---
 import { getCollection } from "astro:content";
-import Container from "@components/Container.astro";
 import PageLayout from "@layouts/PageLayout.astro";
-import ArrowCard from "@components/ArrowCard.astro";
-import Link from "@components/Link.astro";
-import { dateRange } from "@lib/utils";
-import { SITE, HOME, SOCIALS } from "@consts";
+import Scene from "@components/Scene.astro";
+import StartMenu from "@components/StartMenu.astro";
+import Trail from "@components/Trail.astro";
+import Contributions from "@components/Contributions.astro";
+import ProjectPanel from "@components/ProjectPanel.astro";
+import PostList from "@components/PostList.astro";
+import { SITE, HOME } from "@consts";
 
-const blog = (await getCollection("blog"))
-  .filter(post => !post.data.draft)
+const posts = (await getCollection("blog"))
+  .filter((post) => !post.data.draft)
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
-  .slice(0,SITE.NUM_POSTS_ON_HOMEPAGE);
+  .slice(0, SITE.NUM_POSTS_ON_HOMEPAGE);
 
 const projects = (await getCollection("projects"))
-  .filter(project => !project.data.draft)
+  .filter((project) => !project.data.draft)
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
-  .slice(0,SITE.NUM_PROJECTS_ON_HOMEPAGE);
-
-const allwork = (await getCollection("work"))
-  .sort((a, b) => new Date(b.data.dateStart).valueOf() - new Date(a.data.dateStart).valueOf())
-  .slice(0,SITE.NUM_WORKS_ON_HOMEPAGE);
-
-const work = await Promise.all(
-  allwork.map(async (item) => {
-    const { Content } = await item.render();
-    return { ...item, Content };
-  })
-);
+  .slice(0, SITE.NUM_PROJECTS_ON_HOMEPAGE);
 ---
 
 <PageLayout title={HOME.TITLE} description={HOME.DESCRIPTION}>
-  <Container>
-    <!-- Hero Section -->
-    <section class="min-h-[85vh] flex flex-col justify-center relative z-10 pt-20">
-      <div class="max-w-3xl relative">
-        <!-- Floating Tech Elements -->
-        <div class="absolute -left-12 top-0 h-full w-[1px] bg-gradient-to-b from-white/20 to-transparent hidden md:block"></div>
-        <div class="gsap-hero absolute -left-[51px] top-8 font-mono text-[10px] text-neutral-500 uppercase tracking-widest hidden md:block rotate-[-90deg] origin-left">
-          [ SYS_RDY ]
-        </div>
+  <section class="hero" slot="top">
+    <Scene variant="hero" />
+    <div class="wrap hero__inner" data-scene-edge>
+      <h1 class="pixel name" data-scene-clear="soft">rishab <br class="sm:hidden" />kumar jha</h1>
+      <div class="hero__bio" data-scene-clear>
+        <p>
+          Open-source developer in New Delhi. I'm building
+          <a class="link" href="/projects/tarn">Tarn</a>, a private AI that lives on your Mac.
+        </p>
+        <p>Before that: CERN openlab 2026, Kubernetes (LFX 2025) and Google Summer of Code 2025.</p>
+      </div>
+      <StartMenu />
+    </div>
+  </section>
 
-        <h4 class="gsap-hero text-white mb-8 text-3xl md:text-5xl font-semibold tracking-tight">
-          hi, i'm <span class="underline decoration-white/40 underline-offset-8 decoration-2">rishab</span>
-        </h4>
-        <div class="overflow-hidden mb-12">
-          <p class="gsap-hero text-lg md:text-xl text-neutral-400 leading-relaxed font-light">
-            I am a developer interested in Cloud Native technologies, full stack development, web3 & deep tech. I also actively contribute to OSS. I’ve also built and deployed several end-to-end full-stack apps, and I enjoy designing systems.
-          </p>
-        </div>
-        
-        <div class="flex gap-6 items-center gsap-hero mt-12 border-t border-white/10 pt-8">
-          <Link href="/projects" class="font-mono text-xs uppercase tracking-widest text-white hover:text-neutral-400 transition-colors flex items-center gap-2 group" underline={false}>
-            [ View Work ]
-            <span class="group-hover:translate-x-1 transition-transform">→</span>
-          </Link>
-          <Link href={`mailto:${SITE.EMAIL}`} class="font-mono text-xs uppercase tracking-widest text-neutral-500 hover:text-white transition-colors" underline={false}>
-            [ Contact ]
-          </Link>
-        </div>
+  <div class="wrap">
+    <section class="section" aria-labelledby="experience">
+      <h2 class="pixel section__title" id="experience">Experience</h2>
+      <Trail />
+    </section>
+
+    <section class="section" aria-labelledby="open-source">
+      <h2 class="pixel section__title" id="open-source">Open source</h2>
+      <Contributions />
+    </section>
+
+    <section class="section" aria-labelledby="projects">
+      <div class="section__head">
+        <h2 class="pixel section__title" id="projects">Projects</h2>
+        <a class="link" href="/projects">All projects</a>
+      </div>
+      <div class="panels">
+        {projects.map((project, i) => <ProjectPanel entry={project} lead={i === 0} />)}
       </div>
     </section>
 
-    <!-- Selected Projects -->
-    <section class="my-40 scroll-reveal relative">
-      <div class="flex flex-col md:flex-row md:justify-between items-start md:items-end border-b border-white/20 pb-8 mb-12 gap-4">
-        <div>
-          <h2 class="font-mono text-[10px] uppercase text-neutral-500 tracking-[0.3em] mb-2">[ 01 ]</h2>
-          <h3 class="text-2xl font-semibold text-white tracking-tight">Selected Work</h3>
-        </div>
-        <Link href="/projects" class="font-mono text-[10px] text-neutral-400 hover:text-white uppercase tracking-widest transition-colors flex items-center gap-2 group" underline={false}>
-          [ View all projects ]
-        </Link>
+    <section class="section" aria-labelledby="writing">
+      <div class="section__head">
+        <h2 class="pixel section__title" id="writing">Writing</h2>
+        <a class="link" href="/blog">All writing</a>
       </div>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 relative">
-        <!-- Parallax Container -->
-        <div class="absolute -left-12 top-0 h-full w-[1px] bg-gradient-to-b from-transparent via-white/10 to-transparent hidden md:block" data-speed="1.2"></div>
-        {projects.map(project => (
-          <div class="card-parallax hover:-translate-y-2 transition-transform duration-500">
-            <ArrowCard entry={project} />
-          </div>
-        ))}
-      </div>
+      <PostList posts={posts} />
     </section>
-
-    <!-- Experience -->
-    <section class="my-40 scroll-reveal relative">
-      <div class="flex flex-col md:flex-row md:justify-between items-start md:items-end border-b border-white/20 pb-8 mb-16 gap-4">
-        <div>
-          <h2 class="font-mono text-[10px] uppercase text-neutral-500 tracking-[0.3em] mb-2">[ 02 ]</h2>
-          <h3 class="text-2xl font-semibold text-white tracking-tight">Experience</h3>
-        </div>
-      </div>
-      
-      <div class="relative space-y-12">
-        <!-- Vertical Timeline Line -->
-        <div class="absolute left-[3px] md:left-[5px] top-2 bottom-0 w-[1px] bg-white/10"></div>
-        
-        {work.map((entry) => (
-          <div class="relative pl-8 md:pl-12 group">
-            <!-- Timeline Dot -->
-            <div class="absolute left-0 top-2 w-[7px] h-[7px] md:w-[11px] md:h-[11px] rounded-full bg-black border border-white/30 group-hover:border-white transition-colors duration-300 group-hover:scale-125"></div>
-            
-            <div class="flex flex-col md:flex-row md:items-baseline gap-2 md:gap-6 mb-4">
-              <h3 class="text-xl font-medium text-white tracking-tight">
-                {entry.data.company}
-              </h3>
-              <span class="text-neutral-400 font-light">{entry.data.role}</span>
-              <span class="font-mono text-[10px] uppercase tracking-widest text-neutral-500 md:ml-auto">
-                [ {dateRange(entry.data.dateStart, entry.data.dateEnd)} ]
-              </span>
-            </div>
-            <article class="text-neutral-400 text-sm leading-relaxed max-w-3xl">
-              <entry.Content />
-            </article>
-          </div>
-        ))}
-      </div>
-    </section>
-
-  </Container>
+  </div>
 </PageLayout>
-
-<script>
-  import gsap from 'gsap'
-  import ScrollTrigger from 'gsap/ScrollTrigger'
-  
-  gsap.registerPlugin(ScrollTrigger);
-
-  const initAnimations = () => {
-    // Hero Entrance
-    gsap.set('.gsap-hero', { y: 20, opacity: 0 });
-    setTimeout(() => {
-      gsap.to('.gsap-hero', {
-        y: 0,
-        opacity: 1,
-        duration: 1.2,
-        stagger: 0.1,
-        ease: 'power3.out',
-      });
-    }, 100);
-
-    // Subtle Parallax on Cards
-    gsap.utils.toArray('.card-parallax').forEach((card: any, i) => {
-      gsap.to(card, {
-        yPercent: -10,
-        ease: "none",
-        scrollTrigger: {
-          trigger: card,
-          start: "top bottom",
-          end: "bottom top",
-          scrub: true,
-        }
-      });
-    });
-  };
-
-  initAnimations();
-  document.addEventListener('astro:page-load', initAnimations);
-</script>

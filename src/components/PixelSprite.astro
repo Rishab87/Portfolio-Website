@@ -1,0 +1,38 @@
+---
+import { SPRITES, SPRITE_COLOURS } from "@lib/sprites";
+
+type Props = {
+  name?: string;
+  /** Size of one sprite pixel on screen. */
+  cell?: number;
+};
+
+const { name, cell = 4 } = Astro.props;
+const rows = (name && SPRITES[name]) || SPRITES.disk;
+const width = Math.max(...rows.map((row) => row.length));
+const height = rows.length;
+
+// One rectangle per run of the same colour.
+const runs: { x: number; y: number; w: number; fill: string }[] = [];
+rows.forEach((row, y) => {
+  let x = 0;
+  while (x < row.length) {
+    const letter = row[x];
+    let w = 1;
+    while (x + w < row.length && row[x + w] === letter) w++;
+    if (SPRITE_COLOURS[letter]) runs.push({ x, y, w, fill: SPRITE_COLOURS[letter] });
+    x += w;
+  }
+});
+---
+
+<svg
+  class="sprite"
+  width={width * cell}
+  height={height * cell}
+  viewBox={`0 0 ${width} ${height}`}
+  shape-rendering="crispEdges"
+  aria-hidden="true"
+>
+  {runs.map((run) => <rect x={run.x} y={run.y} width={run.w} height="1" fill={run.fill} />)}
+</svg>

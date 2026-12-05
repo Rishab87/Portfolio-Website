@@ -1,55 +1,25 @@
 ---
-import Container from "@components/Container.astro";
-import BackToTop from "@components/BackToTop.astro";
-import Link from "@components/Link.astro";
 import { SITE, SOCIALS } from "@consts";
 ---
 
-<footer
-  class="py-12 mt-32 border-t border-white/10 bg-black/80 relative z-10 w-full"
->
-  <Container>
-    <div
-      class="flex flex-col md:flex-row justify-between items-start md:items-center gap-8"
-    >
-      <div class="space-y-4">
-        <div
-          class="flex items-center gap-2 font-mono text-xs text-neutral-500 uppercase tracking-widest"
-        >
-          <div class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></div>
-          <span>System Online &copy; {new Date().getFullYear()}</span>
-        </div>
-        <p class="font-sans text-sm text-neutral-400">
-          Designed and built by <span class="text-white">{SITE.NAME}</span>.
-        </p>
-      </div>
-
-      <div class="flex flex-col items-start md:items-end gap-6">
-        <div
-          class="flex flex-wrap gap-4 font-mono text-xs uppercase tracking-widest"
-        >
-          {
-            SOCIALS.map((social) => (
-              <Link
-                href={social.HREF}
-                external
-                class="text-neutral-500 hover:text-white transition-colors"
-                underline={false}
-              >
-                [ {social.NAME} ]
-              </Link>
-            ))
-          }
-          <Link
-            href={`mailto:${SITE.EMAIL}`}
-            class="text-neutral-500 hover:text-white transition-colors"
-            underline={false}
-          >
-            [ Email ]
-          </Link>
-        </div>
-        <BackToTop />
-      </div>
+<footer class="site-footer" id="contact">
+  <div class="wrap site-footer__inner dots">
+    <h2 class="pixel section__title">Contact</h2>
+    <a class="link contact__mail" href={`mailto:${SITE.EMAIL}`}>{SITE.EMAIL}</a>
+    <ul class="contact__links">
+      {
+        SOCIALS.map((social) => (
+          <li>
+            <a class="link" href={social.HREF} target="_blank" rel="noopener">
+              {social.NAME}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <div class="smallprint">
+      <p>&copy; {new Date().getFullYear()} {SITE.NAME}</p>
+      <a class="link" href="/rss.xml">RSS feed</a>
     </div>
-  </Container>
+  </div>
 </footer>

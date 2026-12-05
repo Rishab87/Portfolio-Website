@@ -1,10 +1,7 @@
 ---
 import { type CollectionEntry, getCollection } from "astro:content";
 import PageLayout from "@layouts/PageLayout.astro";
-import Container from "@components/Container.astro";
-import FormattedDate from "@components/FormattedDate.astro";
-import { readingTime } from "@lib/utils";
-import BackToPrev from "@components/BackToPrev.astro";
+import { formatDate, readingTime } from "@lib/utils";
 
 export async function getStaticPaths() {
   const posts = (await getCollection("blog"))
@@ -22,32 +19,17 @@ const { Content } = await post.render();
 ---
 
 <PageLayout title={post.data.title} description={post.data.description}>
-  <Container>
-    <div
-      class="bg-black/30 backdrop-blur-lg p-8 md:p-12 -mx-8 md:-mx-12 rounded-2xl border border-white/5"
-    >
-      <div class="animate">
-        <BackToPrev href="/blog">Back to blog</BackToPrev>
-      </div>
-      <div class="space-y-1 my-10">
-        <div class="animate flex items-center gap-1.5">
-          <div class="font-base text-sm text-neutral-400">
-            <FormattedDate date={post.data.date} />
-          </div>
-          <span class="text-neutral-500">&bull;</span>
-          <div class="font-base text-sm text-neutral-400">
-            {readingTime(post.body)}
-          </div>
-        </div>
-        <div
-          class="animate text-3xl md:text-5xl font-semibold text-white tracking-tight"
-        >
-          {post.data.title}
-        </div>
-      </div>
-      <article class="animate">
-        <Content />
-      </article>
+  <div class="wrap">
+    <div class="article-head">
+      <a class="link" href="/blog">All writing</a>
+      <h1 class="strong article-title">{post.data.title}</h1>
+      <p class="article-meta">
+        <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>,
+        {readingTime(post.body)}
+      </p>
     </div>
-  </Container>
+    <article class="text text--reading">
+      <Content />
+    </article>
+  </div>
 </PageLayout>

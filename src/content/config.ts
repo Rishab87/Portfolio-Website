@@ -29,7 +29,10 @@ const projects = defineCollection({
     draft: z.boolean().optional(),
     demoURL: z.string().optional(),
     repoURL: z.string().optional(),
-    dateRange: z.string().optional()
+    dateRange: z.string().optional(),
+    // A line of plain facts shown on the large panel, and the name of a picture in src/lib/sprites.ts.
+    facts: z.string().optional(),
+    sprite: z.string().optional(),
   }),
 });
 

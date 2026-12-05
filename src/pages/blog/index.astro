@@ -1,8 +1,7 @@
 ---
 import { type CollectionEntry, getCollection } from "astro:content";
 import PageLayout from "@layouts/PageLayout.astro";
-import Container from "@components/Container.astro";
-import ArrowCard from "@components/ArrowCard.astro";
+import PostList from "@components/PostList.astro";
 import { BLOG } from "@consts";
 
 const data = (await getCollection("blog"))
@@ -26,62 +25,20 @@ const years = Object.keys(posts).sort((a, b) => parseInt(b) - parseInt(a));
 ---
 
 <PageLayout title={BLOG.TITLE} description={BLOG.DESCRIPTION}>
-  <Container>
-    <div class="space-y-16 pt-12 pb-24">
-      <div
-        class="gsap-reveal flex flex-col border-b border-white/20 pb-8 gap-4"
-      >
-        <h2
-          class="font-mono text-[10px] uppercase text-neutral-500 tracking-[0.3em] mb-2"
-        >
-          [ blog ]
-        </h2>
-        <h1
-          class="text-4xl md:text-5xl font-semibold text-white tracking-tight"
-        >
-          writing
-        </h1>
-      </div>
-      <div class="space-y-12">
-        {
-          years.map((year) => (
-            <section class="gsap-reveal space-y-8">
-              <div class="font-mono text-sm text-neutral-500 tracking-widest border-b border-white/10 pb-2">
-                [ {year} ]
-              </div>
-              <div>
-                <ul class="flex flex-col gap-6">
-                  {posts[year].map((post) => (
-                    <li>
-                      <ArrowCard entry={post} />
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </section>
-          ))
-        }
-      </div>
+  <div class="wrap">
+    <div class="page-head">
+      <h1 class="pixel page-title">{BLOG.TITLE}</h1>
+      <p class="page-lede">{BLOG.DESCRIPTION}</p>
     </div>
-  </Container>
+    {
+      years.map((year) => (
+        <section aria-labelledby={`year-${year}`}>
+          <h2 class="year" id={`year-${year}`}>
+            {year}
+          </h2>
+          <PostList posts={posts[year]} />
+        </section>
+      ))
+    }
+  </div>
 </PageLayout>
-
-<script>
-  import gsap from "gsap";
-
-  const initReveals = () => {
-    gsap.set(".gsap-reveal", { y: 20, opacity: 0 });
-    setTimeout(() => {
-      gsap.to(".gsap-reveal", {
-        y: 0,
-        opacity: 1,
-        duration: 1,
-        stagger: 0.1,
-        ease: "power3.out",
-      });
-    }, 100);
-  };
-
-  initReveals();
-  document.addEventListener("astro:page-load", initReveals);
-</script>

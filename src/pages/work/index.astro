@@ -1,75 +1,15 @@
 ---
-import { getCollection } from "astro:content";
 import PageLayout from "@layouts/PageLayout.astro";
-import Container from "@components/Container.astro";
-import { dateRange } from "@lib/utils";
+import Trail from "@components/Trail.astro";
 import { WORK } from "@consts";
-
-const collection = (await getCollection("work"))
-  .sort((a, b) => new Date(b.data.dateStart).valueOf() - new Date(a.data.dateStart).valueOf());
-
-const work = await Promise.all(
-  collection.map(async (item) => {
-    const { Content } = await item.render();
-    return { ...item, Content };
-  })
-);
 ---
 
 <PageLayout title={WORK.TITLE} description={WORK.DESCRIPTION}>
-  <Container>
-    <div class="space-y-16 pt-12 pb-24">
-      <div class="gsap-reveal flex flex-col border-b border-white/20 pb-8 gap-4">
-        <h2 class="font-mono text-[10px] uppercase text-neutral-500 tracking-[0.3em] mb-2">[ 01 ]</h2>
-        <h1 class="text-4xl md:text-5xl font-semibold text-white tracking-tight">
-          Work Experience
-        </h1>
-      </div>
-      
-      <div class="relative space-y-12">
-        <!-- Vertical Timeline Line -->
-        <div class="absolute left-[3px] md:left-[5px] top-2 bottom-0 w-[1px] bg-white/10"></div>
-        
-        {work.map((entry) => (
-          <div class="gsap-reveal relative pl-8 md:pl-12 group">
-            <!-- Timeline Dot -->
-            <div class="absolute left-0 top-2 w-[7px] h-[7px] md:w-[11px] md:h-[11px] rounded-full bg-black border border-white/30 group-hover:border-white transition-colors duration-300 group-hover:scale-125"></div>
-            
-            <div class="flex flex-col md:flex-row md:items-baseline gap-2 md:gap-6 mb-4">
-              <h3 class="text-xl font-medium text-white tracking-tight">
-                {entry.data.company}
-              </h3>
-              <span class="text-neutral-400 font-light">{entry.data.role}</span>
-              <span class="font-mono text-[10px] uppercase tracking-widest text-neutral-500 md:ml-auto">
-                [ {dateRange(entry.data.dateStart, entry.data.dateEnd)} ]
-              </span>
-            </div>
-            <article class="text-neutral-400 text-sm leading-relaxed max-w-3xl">
-              <entry.Content />
-            </article>
-          </div>
-        ))}
-      </div>
+  <div class="wrap">
+    <div class="page-head">
+      <h1 class="pixel page-title">{WORK.TITLE}</h1>
+      <p class="page-lede">{WORK.DESCRIPTION}</p>
     </div>
-  </Container>
+    <Trail level={2} />
+  </div>
 </PageLayout>
-
-<script>
-  import gsap from 'gsap'
-  
-  const initReveals = () => {
-    gsap.set('.gsap-reveal', { y: 20, opacity: 0 });
-    setTimeout(() => {
-      gsap.to('.gsap-reveal', {
-        y: 0,
-        opacity: 1,
-        duration: 1,
-        stagger: 0.1,
-        ease: 'power3.out',
-      });
-    }, 100);
-  };
-
-  initReveals();
-  document.addEventListener('astro:page-load', initReveals);
-</script>

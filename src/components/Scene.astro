@@ -1,0 +1,141 @@
+---
+// The pixel night scene. "hero" fills the home page's opening screen; "strip" is the shallow
+// version behind the header of the inner pages. It is drawn into the parent element, which
+// needs position: relative and overflow: hidden. Text over it is marked data-scene-clear so the
+// aurora dims behind it (data-scene-clear="soft" for large display type), and data-scene-edge
+// marks the page's left edge, where the lantern path leaves the picture.
+type Props = {
+  variant?: "hero" | "strip";
+};
+
+const { variant = "hero" } = Astro.props;
+---
+
+<canvas class="scene" data-scene={variant} aria-hidden="true"></canvas>
+
+<script>
+  import { createScene, type Rect, type RGB, type Scene } from "@lib/scene";
+
+  const FPS = 10;
+  // The moment shown when motion is turned off, and the one the animation starts from.
+  const STILL = 31;
+
+  function start(canvas: HTMLCanvasElement) {
+    const host = canvas.parentElement;
+    const ctx = canvas.getContext("2d");
+    if (!host || !ctx) return;
+    const strip = canvas.dataset.scene === "strip";
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let scene: Scene | null = null;
+    let image: ImageData | null = null;
+    let raf = 0;
+    let last = 0;
+    let seen = true;
+    let size = "";
+
+    function build() {
+      if (!host || !ctx) return;
+      const cw = host.clientWidth;
+      const ch = host.clientHeight;
+      if (!cw || !ch) return;
+      const scale = cw < 640 ? 3 : cw < 1680 ? 4 : cw < 2400 ? 5 : 6;
+      const w = Math.ceil(cw / scale);
+      const h = Math.ceil(ch / scale);
+      const narrow = cw < 640;
+      const box = host.getBoundingClientRect();
+
+      const clear: Rect[] = [];
+      host.querySelectorAll<HTMLElement>("[data-scene-clear]").forEach((el) => {
+        const r = el.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        clear.push({
+          x0: Math.floor((r.left - box.left) / scale) - 2,
+          y0: Math.floor((r.top - box.top) / scale) - 2,
+          x1: Math.ceil((r.right - box.left) / scale) + 2,
+          y1: Math.ceil((r.bottom - box.top) / scale) + 2,
+          soft: el.dataset.sceneClear === "soft",
+        });
+      });
+
+      const edge = host.querySelector<HTMLElement>("[data-scene-edge]");
+      const edgeX = edge ? (edge.getBoundingClientRect().left - box.left) / scale : 6;
+      const night = getComputedStyle(document.documentElement).getPropertyValue("--night").trim();
+      const n = parseInt(night.slice(1), 16);
+      const ground: RGB = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+
+      let siteX: number, siteY: number, leftY: number, rightY: number;
+      if (strip) {
+        siteX = Math.round(w * (narrow ? 0.8 : 0.79));
+        siteY = h - 7;
+        leftY = h - 4;
+        rightY = h - 5;
+      } else if (narrow) {
+        siteX = Math.round(w * 0.66);
+        leftY = h - 9;
+        siteY = leftY - 12;
+        rightY = siteY + 5;
+      } else {
+        siteX = Math.round(w * 0.72);
+        siteY = Math.round(h * 0.62);
+        leftY = Math.round(h * 0.9);
+        rightY = siteY + Math.round(h * 0.07);
+      }
+
+      const key = [w, h, siteX, siteY, JSON.stringify(clear)].join(":");
+      if (key === size) return;
+      size = key;
+      canvas.width = w;
+      canvas.height = h;
+      canvas.style.width = `${w * scale}px`;
+      canvas.style.height = `${h * scale}px`;
+      scene = createScene({
+        w, h, siteX, siteY, leftY, rightY, ground, clear,
+        pathExitX: strip ? undefined : edgeX + 2,
+        low: strip,
+      });
+      image = ctx.createImageData(w, h);
+      draw(STILL);
+    }
+
+    function draw(t: number) {
+      if (!scene || !image || !ctx) return;
+      image.data.set(scene.frame(t));
+      ctx.putImageData(image, 0, 0);
+    }
+
+    function tick(now: number) {
+      raf = requestAnimationFrame(tick);
+      if (now - last < 1000 / FPS) return;
+      last = now;
+      draw(STILL + now / 1000);
+    }
+
+    function sync() {
+      const run = seen && !document.hidden && !calm.matches;
+      if (run && !raf) raf = requestAnimationFrame(tick);
+      if (!run && raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+        if (calm.matches) draw(STILL);
+      }
+    }
+
+    let wait = 0;
+    new ResizeObserver(() => {
+      window.clearTimeout(wait);
+      wait = window.setTimeout(build, 80);
+    }).observe(host);
+    new IntersectionObserver((entries) => {
+      seen = entries[entries.length - 1].isIntersecting;
+      sync();
+    }).observe(canvas);
+    document.addEventListener("visibilitychange", sync);
+    calm.addEventListener("change", sync);
+    document.fonts.ready.then(build);
+
+    build();
+    sync();
+  }
+
+  document.querySelectorAll<HTMLCanvasElement>("canvas[data-scene]").forEach(start);
+</script>

@@ -1,40 +1,28 @@
-import { clsx, type ClassValue } from "clsx";
-import { twMerge } from "tailwind-merge";
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-export function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs));
+// "27 Nov 2025"
+export function formatDate(date: Date): string {
+  return `${date.getDate()} ${MONTHS[date.getMonth()]} ${date.getFullYear()}`;
 }
 
-export function formatDate(date: Date) {
-  return Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "2-digit",
-    year: "numeric"
-  }).format(date);
-}
-
-export function readingTime(html: string) {
+export function readingTime(html: string): string {
   const textOnly = html.replace(/<[^>]+>/g, "");
   const wordCount = textOnly.split(/\s+/).length;
   const readingTimeMinutes = ((wordCount / 200) + 1).toFixed();
   return `${readingTimeMinutes} min read`;
 }
 
-export function dateRange(startDate: Date, endDate?: Date | string): string {
-  const startMonth = startDate.toLocaleString("default", { month: "short" });
-  const startYear = startDate.getFullYear().toString();
-  let endMonth;
-  let endYear;
+// "Jun – Aug 2026", "Dec 2025 – Feb 2026", or "Aug 2024 – present" for work that is still going.
+export function dateRange(startDate: Date, endDate: Date | string): string {
+  const month = (date: Date) => MONTHS[date.getMonth()];
+  const startYear = startDate.getFullYear();
 
-  if (endDate) {
-    if (typeof endDate === "string") {
-      endMonth = "";
-      endYear = endDate;
-    } else {
-      endMonth = endDate.toLocaleString("default", { month: "short" });
-      endYear = endDate.getFullYear().toString();
-    }
+  if (typeof endDate === "string") {
+    const end = endDate.toLowerCase() === "current" ? "present" : endDate;
+    return `${month(startDate)} ${startYear} – ${end}`;
   }
-
-  return `${startMonth}${startYear} - ${endMonth}${endYear}`;
+  if (startYear === endDate.getFullYear()) {
+    return `${month(startDate)} – ${month(endDate)} ${startYear}`;
+  }
+  return `${month(startDate)} ${startYear} – ${month(endDate)} ${endDate.getFullYear()}`;
 }

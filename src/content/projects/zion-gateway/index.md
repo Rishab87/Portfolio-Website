@@ -4,6 +4,7 @@ description: "A payment gateway for AI agents (x402-based), providing end-to-end
 date: "Jan 30 2026"
 dateRange: "Jan 30 2026 - Present"
 demoURL: "https://www.ziongateway.xyz"
+sprite: "coin"
 ---
 
 As apps are dying everything is turning into an API for agents to interact with, but we need a way to monetize those APIs so agents can work autonomously paying for services.

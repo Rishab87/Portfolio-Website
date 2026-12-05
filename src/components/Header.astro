@@ -1,48 +1,27 @@
 ---
-import Container from "@components/Container.astro";
-import Link from "@components/Link.astro";
+import Scene from "@components/Scene.astro";
 import { SITE } from "@consts";
+
+const pages = [
+  { label: "Projects", href: "/projects" },
+  { label: "Experience", href: "/work" },
+  { label: "Writing", href: "/blog" },
+];
+const path = Astro.url.pathname;
 ---
 
-<header
-  class="py-6 fixed top-0 w-full z-50 bg-black/60 backdrop-blur-md border-b border-white/10 transition-all duration-300"
->
-  <Container>
-    <div
-      class="flex flex-wrap items-center justify-between font-mono text-xs uppercase tracking-widest text-neutral-400"
-    >
-      <Link
-        href="/"
-        underline={false}
-        class="text-white hover:text-neutral-300 transition-colors flex items-center gap-2"
-      >
-        <span class="inline-block w-2 h-2 bg-white rounded-full animate-pulse"
-        ></span>
-        <span class="font-semibold">{SITE.NAME}</span>
-      </Link>
-      <nav class="flex gap-6">
-        <Link
-          href="/blog"
-          class="hover:text-white transition-colors"
-          underline={false}
-        >
-          [ Blog ]
-        </Link>
-        <Link
-          href="/work"
-          class="hover:text-white transition-colors"
-          underline={false}
-        >
-          [ Work ]
-        </Link>
-        <Link
-          href="/projects"
-          class="hover:text-white transition-colors"
-          underline={false}
-        >
-          [ Projects ]
-        </Link>
-      </nav>
-    </div>
-  </Container>
+<header class="site-header">
+  <Scene variant="strip" />
+  <div class="wrap site-header__row">
+    <a href="/" class="pixel wordmark" data-scene-clear>{SITE.NAME}</a>
+    <nav class="site-nav" aria-label="Main" data-scene-clear>
+      {
+        pages.map((page) => (
+          <a href={page.href} class="pixel" aria-current={path.startsWith(page.href) ? "page" : undefined}>
+            {page.label}
+          </a>
+        ))
+      }
+    </nav>
+  </div>
 </header>

@@ -4,6 +4,7 @@ description: "A complete DevOps pipeline demonstrating CI/CD, IaC, containerizat
 date: "July 15 2024"
 # demoURL: "https://codeitup.vercel.app/"
 repoURL: "https://github.com/Rishab87/devops-qr-code"
+sprite: "qr"
 ---
 
 This is a devops capstone project.

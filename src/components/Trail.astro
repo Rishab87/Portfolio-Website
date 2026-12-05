@@ -1,0 +1,56 @@
+---
+// Experience as checkpoints along a trail, newest first. The first one is what is happening now.
+import { getCollection } from "astro:content";
+import { dateRange } from "@lib/utils";
+
+type Props = {
+  /** Heading level of each checkpoint: 3 under a section heading, 2 under a page title. */
+  level?: 2 | 3;
+};
+
+const Heading: "h2" | "h3" = Astro.props.level === 2 ? "h2" : "h3";
+
+const collection = (await getCollection("work")).sort(
+  (a, b) => new Date(b.data.dateStart).valueOf() - new Date(a.data.dateStart).valueOf()
+);
+
+const work = await Promise.all(
+  collection.map(async (item) => {
+    const { Content } = await item.render();
+    return { ...item, Content };
+  })
+);
+---
+
+<ol class="trail">
+  <li class="checkpoint checkpoint--now">
+    <div class="checkpoint__head">
+      <Heading class="strong checkpoint__place">Building Tarn</Heading>
+      <span class="checkpoint__when">Now</span>
+    </div>
+    <div class="checkpoint__body text text--note">
+      <p>
+        A private AI that lives on your Mac. It runs open models on your own computer, so it
+        works offline and needs no account. Open source.
+      </p>
+      <p>
+        <a href="/projects/tarn">About Tarn</a>, or see
+        <a href="https://www.tarndesk.com" target="_blank" rel="noopener">tarndesk.com</a>.
+      </p>
+    </div>
+  </li>
+  {
+    work.map((entry) => (
+      <li class="checkpoint">
+        <div class="checkpoint__head">
+          <Heading class="strong checkpoint__place">{entry.data.company}</Heading>
+          <span class="checkpoint__role">{entry.data.role}</span>
+          <span class="checkpoint__when">{dateRange(entry.data.dateStart, entry.data.dateEnd)}</span>
+        </div>
+        <div class="checkpoint__body text text--note">
+          <entry.Content />
+        </div>
+      </li>
+    ))
+  }
+</ol>

@@ -4,6 +4,7 @@ description: "This is a data-labelling platform which leverages blockchain to ma
 date: "May 26 2024"
 # demoURL: ""
 repoURL: "https://github.com/Rishab87/Data-Label-Web3"
+sprite: "tag"
 ---
 
 # Data-Label-Web3
