@@ -1,5 +1,5 @@
 ---
-// Experience as checkpoints along a trail, newest first. The first one is what is happening now.
+// Experience as checkpoints along a trail, newest first.
 import { getCollection } from "astro:content";
 import { dateRange } from "@lib/utils";
 
@@ -23,22 +23,6 @@ const work = await Promise.all(
 ---
 
 <ol class="trail">
-  <li class="checkpoint checkpoint--now">
-    <div class="checkpoint__head">
-      <Heading class="strong checkpoint__place">Building Tarn</Heading>
-      <span class="checkpoint__when">Now</span>
-    </div>
-    <div class="checkpoint__body text text--note">
-      <p>
-        A private AI that lives on your Mac. It runs open models on your own computer, so it
-        works offline and needs no account. Open source.
-      </p>
-      <p>
-        <a href="/projects/tarn">About Tarn</a>, or see
-        <a href="https://www.tarndesk.com" target="_blank" rel="noopener">tarndesk.com</a>.
-      </p>
-    </div>
-  </li>
   {
     work.map((entry) => (
       <li class="checkpoint">

@@ -1,17 +1,14 @@
 ---
-// Merged pull requests in other people's projects, most first. Each row opens the list on GitHub.
+// The open-source projects contributed to: each row opens the pull requests there on GitHub.
 import { CONTRIBUTIONS } from "@consts";
-import { formatDate } from "@lib/utils";
 
-const prList = (repo: string) =>
-  `https://github.com/${repo}/pulls?q=is%3Apr+author%3ARishab87+is%3Amerged`;
+const prList = (repo: string) => `https://github.com/${repo}/pulls?q=is%3Apr+author%3ARishab87`;
 ---
 
 <p class="section__lede">
   <a class="link" href={CONTRIBUTIONS.ALL_HREF} target="_blank" rel="noopener"
-    >{CONTRIBUTIONS.TOTAL} merged pull requests</a
-  > in other people's projects, counted on {formatDate(CONTRIBUTIONS.COUNTED_ON)}. Most of them
-  went to these six.
+    >{CONTRIBUTIONS.TOTAL} pull requests</a
+  > on GitHub, including to these projects.
 </p>
 <ul class="scores">
   {
@@ -22,11 +19,11 @@ const prList = (repo: string) =>
           href={prList(item.REPO)}
           target="_blank"
           rel="noopener"
-          aria-label={`${item.REPO}: ${item.MERGED} merged pull requests`}
+          aria-label={`${item.NAME}: ${item.STARS} stars. My pull requests there.`}
         >
-          <span class="score__repo">{item.REPO}</span>
+          <span class="score__repo">{item.NAME}</span>
           <span class="score__about">{item.ABOUT}</span>
-          <span class="strong score__count">{item.MERGED}</span>
+          <span class="strong score__count">★ {item.STARS}</span>
         </a>
       </li>
     ))

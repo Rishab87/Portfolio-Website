@@ -16,12 +16,12 @@ export type Socials = {
 }[];
 
 export type Contributions = {
-  COUNTED_ON: Date;
-  TOTAL: number;
+  TOTAL: string;
   ALL_HREF: string;
   REPOS: {
+    NAME: string;
     REPO: string;
     ABOUT: string;
-    MERGED: number;
+    STARS: string;
   }[];
 };

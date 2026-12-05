@@ -313,9 +313,6 @@ main {
     var(--u) 0 0 0 var(--mark, var(--mute)),
     0 0 0 calc(var(--u) * 2) var(--night);
 }
-.checkpoint--now {
-  --mark: var(--aurora);
-}
 .checkpoint__head {
   display: flex;
   flex-wrap: wrap;
@@ -336,15 +333,12 @@ main {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.checkpoint--now .checkpoint__when {
-  color: var(--aurora);
-}
 .checkpoint__body {
   max-width: 44rem;
   margin-top: 8px;
 }
 
-/* Open source: merged pull requests per project */
+/* Open source: the projects contributed to, with their stars */
 .scores {
   margin-top: 24px;
 }
@@ -369,9 +363,10 @@ main {
   grid-column: 2;
   grid-row: 1 / span 2;
   align-self: center;
-  font-size: 24px;
+  font-size: 19px;
   line-height: 1;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 .score:hover .score__repo,
 .score:hover .score__count {

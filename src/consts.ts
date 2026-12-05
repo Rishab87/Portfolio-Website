@@ -10,7 +10,7 @@ export const SITE: Site = {
 export const HOME: Metadata = {
   TITLE: "Rishab Kumar Jha",
   DESCRIPTION:
-    "Open-source developer in New Delhi. CERN openlab 2026, Kubernetes (LFX 2025), Google Summer of Code 2025. Now building Tarn, a private AI that lives on your Mac.",
+    "Rishab Kumar Jha, 21. A developer who actively contributes to open source: CERN openlab 2026, Kubernetes (LFX 2025), Google Summer of Code 2025.",
 };
 
 export const BLOG: Metadata = {
@@ -43,43 +43,36 @@ export const SOCIALS: Socials = [
   },
 ];
 
-// Merged pull requests in other people's repositories. To recount:
-// gh api "search/issues?q=author:Rishab87+type:pr+is:merged+-user:Rishab87&per_page=100"
+// Open-source projects contributed to. TOTAL is every pull request opened on GitHub
+// (97 on 5 Dec 2026): gh api "search/issues?q=author:Rishab87+type:pr&per_page=1"
+// STARS are each project's GitHub stars on that date (p5.js's for the Processing row).
 export const CONTRIBUTIONS: Contributions = {
-  COUNTED_ON: new Date("2026-12-05"),
-  TOTAL: 60,
-  ALL_HREF:
-    "https://github.com/search?q=author%3ARishab87+type%3Apr+is%3Amerged+-user%3ARishab87&type=pullrequests",
+  TOTAL: "90+",
+  ALL_HREF: "https://github.com/search?q=author%3ARishab87+type%3Apr&type=pullrequests",
   REPOS: [
     {
-      REPO: "AOSSIE-Org/PictoPy",
-      ABOUT: "A private desktop photo gallery that detects objects and groups faces.",
-      MERGED: 19,
-    },
-    {
+      NAME: "PyBaMM",
       REPO: "pybamm-team/PyBaMM",
       ABOUT: "Physics-based battery models in Python.",
-      MERGED: 12,
+      STARS: "1.7k+",
     },
     {
+      NAME: "Processing4, p5.js",
       REPO: "processing/processing4",
-      ABOUT: "Processing, the software sketchbook for creative coding.",
-      MERGED: 8,
+      ABOUT: "Creative coding, on the desktop and on the web.",
+      STARS: "24.4k+",
     },
     {
-      REPO: "kubernetes/kube-state-metrics",
-      ABOUT: "The agent that exposes cluster-level metrics for Kubernetes.",
-      MERGED: 6,
-    },
-    {
+      NAME: "JupyterLab",
       REPO: "jupyterlab/jupyterlab",
       ABOUT: "The JupyterLab computational environment.",
-      MERGED: 4,
+      STARS: "15.4k+",
     },
     {
-      REPO: "processing/p5.js",
-      ABOUT: "Creative coding for the web, based on Processing.",
-      MERGED: 2,
+      NAME: "kube-state-metrics",
+      REPO: "kubernetes/kube-state-metrics",
+      ABOUT: "The agent that exposes cluster-level metrics for Kubernetes.",
+      STARS: "6.2k+",
     },
   ],
 };
