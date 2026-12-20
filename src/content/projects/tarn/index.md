@@ -1,6 +1,6 @@
 ---
 title: "Tarn"
-description: "A private AI that lives on your Mac. Circle anything on screen to ask or reply, write in any text box, talk instead of typing, drop files to tidy them, or just chat. Open models that run on your computer, offline. Free, no account."
+description: "A private AI that lives on your Mac. Circle anything on screen to ask or reply, write in any text box, talk instead of typing, drop files to tidy them, or just chat. Open models that run on your computer, offline. $19.99 once, no account."
 date: "Nov 1 2026"
 dateRange: "Nov 2026 – present"
 demoURL: "https://www.tarndesk.com"
